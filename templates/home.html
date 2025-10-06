@@ -353,26 +353,179 @@
             }
         }
 
+        .theme-toggle {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(180deg) scale(1.1);
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        }
+
+        body.dark-mode .header,
+        body.dark-mode .form-section,
+        body.dark-mode .sidebar {
+            background: rgba(44, 62, 80, 0.95);
+        }
+
+        body.dark-mode .header h1,
+        body.dark-mode .header p,
+        body.dark-mode .section-title,
+        body.dark-mode .feature-group h3,
+        body.dark-mode .input-group label {
+            color: #ecf0f1;
+        }
+
+        body.dark-mode .input-group input {
+            background: #2c3e50;
+            color: #ecf0f1;
+            border-color: #34495e;
+        }
+
+        body.dark-mode .result-card {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+        }
+
+        body.dark-mode .result-card h3,
+        body.dark-mode .score,
+        body.dark-mode .diagnosis-desc,
+        body.dark-mode .confidence-text {
+            color: #ecf0f1;
+        }
+
+        body.dark-mode .theme-toggle {
+            background: rgba(52, 73, 94, 0.9);
+        }
+
+        .input-group input.valid {
+            border-color: #00b894;
+        }
+
+        .input-group input.invalid {
+            border-color: #ff6b6b;
+            background-color: #fff5f5;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: white;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #00b894;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 25px;
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-btn:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        body.dark-mode .back-btn {
+            background: rgba(52, 73, 94, 0.9);
+            color: #ecf0f1;
+        }
+
         @media (max-width: 768px) {
             .container {
                 padding: 0 0.5rem;
             }
-            
+
             .header {
                 padding: 1.5rem;
+                margin-top: 4rem;
             }
-            
+
             .header h1 {
                 font-size: 2rem;
             }
-            
+
             .form-section, .sidebar {
                 padding: 1.5rem;
+            }
+
+            .back-btn, .theme-toggle {
+                position: absolute;
             }
         }
     </style>
 </head>
 <body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <h2>🔬 Analyzing Data...</h2>
+            <p>Please wait while we process your input</p>
+        </div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <a href="/" class="back-btn">← Back to Home</a>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark Mode">🌙</button>
+
     <div class="container">
         <div class="header">
             <h1>🎗️ Breast Cancer Prediction Analysis</h1>
@@ -686,30 +839,62 @@
             }, 200);
         }
 
+        // Dark mode toggle
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            document.querySelector('.theme-toggle').textContent = isDark ? '☀️' : '🌙';
+            localStorage.setItem('darkMode', isDark);
+        }
+
+        // Load saved theme preference
+        window.addEventListener('DOMContentLoaded', () => {
+            const isDark = localStorage.getItem('darkMode') === 'true';
+            if (isDark) {
+                document.body.classList.add('dark-mode');
+                document.querySelector('.theme-toggle').textContent = '☀️';
+            }
+        });
+
+        // Real-time input validation
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value && !isNaN(this.value)) {
+                    this.classList.remove('invalid');
+                    this.classList.add('valid');
+                } else if (this.value) {
+                    this.classList.remove('valid');
+                    this.classList.add('invalid');
+                } else {
+                    this.classList.remove('valid', 'invalid');
+                }
+            });
+        });
+
         // Form validation
         document.getElementById('detectionForm').addEventListener('submit', function(e) {
             const inputs = this.querySelectorAll('input[type="number"]');
             let isValid = true;
-            
+
             inputs.forEach(input => {
-                // Check if the value is empty or not a valid number
                 if (!input.value || isNaN(input.value)) {
                     isValid = false;
-                    input.style.borderColor = '#ff6b6b';
-                    input.style.backgroundColor = '#fff5f5';
+                    input.classList.add('invalid');
                 } else {
-                    input.style.borderColor = '#ecf0f1';
-                    input.style.backgroundColor = 'white';
+                    input.classList.add('valid');
                 }
             });
-            
+
             if (!isValid) {
                 e.preventDefault();
-                alert('Please fill in all required fields with valid numbers before submitting.');
+                alert('⚠️ Please fill in all required fields with valid numbers before submitting.');
                 return false;
             }
-            
-            // Show loading state
+
+            // Show loading overlay
+            document.getElementById('loadingOverlay').classList.add('active');
+
+            // Show loading state on button
             const submitBtn = this.querySelector('.analysis-btn');
             submitBtn.innerHTML = '🔄 Analyzing...';
             submitBtn.disabled = true;
